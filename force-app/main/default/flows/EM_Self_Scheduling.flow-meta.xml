@@ -595,6 +595,7 @@
         <expression>{!$User.ContactId}</expression>
     </formulas>
     <interviewLabel>$Label.Industries_LightningSchedulerFileFlow.Inv_Book {!$Flow.CurrentDateTime}</interviewLabel>
+    <isAdditionalPermissionRequiredToRun>true</isAdditionalPermissionRequiredToRun>
     <label>EM Self Scheduling</label>
     <processMetadataValues>
         <name>BuilderType</name>
@@ -754,7 +755,7 @@
         <queriedFields>BlockTimeAfterAppointment</queriedFields>
         <queriedFields>BlockTimeBeforeAppointment</queriedFields>
     </recordLookups>
-    <runInMode>DefaultMode</runInMode>
+    <runInMode>SystemModeWithoutSharing</runInMode>
     <screens>
         <description>Appointment Confirmation Screen. This screen is displayed if the appointment is created successfully.</description>
         <name>Appointment_Conformation</name>
@@ -1143,6 +1144,12 @@
                 </value>
             </inputParameters>
             <inputParameters>
+                <name>workTypeId</name>
+                <value>
+                    <elementReference>WorkType.Id</elementReference>
+                </value>
+            </inputParameters>
+            <inputParameters>
                 <name>engagementChannelType</name>
                 <value>
                     <elementReference>engagementChannelTypeId</elementReference>
@@ -1372,7 +1379,6 @@
         <showFooter>true</showFooter>
         <showHeader>true</showHeader>
     </screens>
-    <sourceTemplate>runtime_appointmentbooking__Inv_Book</sourceTemplate>
     <stages>
         <name>AppointmentInviteeStage</name>
         <isActive>true</isActive>
@@ -1430,7 +1436,7 @@
             <targetReference>InitializeServiceAppointment</targetReference>
         </connector>
     </start>
-    <status>Obsolete</status>
+    <status>Active</status>
     <subflows>
         <description>Verifies the guest customer&apos;s email with a one-time password before the invitation-based appointment is saved.</description>
         <name>Otp_Validation_Flow</name>
@@ -1440,7 +1446,7 @@
         <connector>
             <targetReference>DoesGuestHaveAssociatedCompany</targetReference>
         </connector>
-        <flowName>runtime_appointmentbooking__GuestAuth</flowName>
+        <flowName>EM_Guest_Email_Verification</flowName>
         <inputAssignments>
             <name>guestEmail</name>
             <value>

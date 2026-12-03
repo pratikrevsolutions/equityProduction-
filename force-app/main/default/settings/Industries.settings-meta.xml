@@ -47,7 +47,7 @@
     <enableLifeSciencesSiteManagement>true</enableLifeSciencesSiteManagement>
     <enableLsSiteMgmtSiteSelAgent>false</enableLsSiteMgmtSiteSelAgent>
     <enableMedicalDeviceEnabled>false</enableMedicalDeviceEnabled>
-    <enableMultiResourceOrgPref>false</enableMultiResourceOrgPref>
+    <enableMultiResourceOrgPref>true</enableMultiResourceOrgPref>
     <enableMultipleCareProgramEnrolleeOrgPref>false</enableMultipleCareProgramEnrolleeOrgPref>
     <enableMultipleTopicsForShiftsOrgPref>false</enableMultipleTopicsForShiftsOrgPref>
     <enableNewTimelineSetupFlow>false</enableNewTimelineSetupFlow>

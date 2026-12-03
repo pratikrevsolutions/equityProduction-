@@ -3,7 +3,10 @@
     <apiVersion>61.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>EM Study Ops Home</masterLabel>
-    <description>Study Onboarding landing page: greeting + quick actions, the portfolio board, My onboarding work beside Upcoming milestones. Composes the EM widgets. Phase 4 WU6.</description>
+    <description>Study Onboarding landing page: greeting + quick actions, the portfolio board. Phase 4 WU6.</description>
     <targets><target>lightning__HomePage</target><target>lightning__AppPage</target></targets>
+    <!-- horizonDays kept: the live EM_Study_Ops_Home page still has this property configured, and Salesforce
+         refuses to deploy a removal of a property that's in use on a Lightning page. It's unused now that
+         Upcoming milestones is gone (2026-11-23) but harmless to leave declared. -->
     <targetConfigs><targetConfig targets="lightning__HomePage,lightning__AppPage"><property name="horizonDays" type="Integer" label="Milestone horizon (days)" default="60"/></targetConfig></targetConfigs>
 </LightningComponentBundle>

@@ -7,10 +7,13 @@ import { inSite, siteUrl } from 'c/emSiteUrls';
 
 /**
  * Study Onboarding home (Abbey's landing page, Show & Tell #3 "at a glance" ask): greeting + quick actions,
- * the portfolio board full-width, then My onboarding work beside Upcoming milestones. Pure composition of the
- * three EM widgets so the layout does not depend on the home-page template's regions. Phase 4 WU6.
+ * then the portfolio board full-width. My onboarding work / Upcoming milestones removed per client ask
+ * (2026-11-23) - redundant with the portfolio board. Pure composition so the layout does not depend on the
+ * home-page template's regions. Phase 4 WU6.
  */
 export default class EmStudyOpsHome extends NavigationMixin(LightningElement) {
+    // Kept (unused): still declared as a configurable property on the live EM_Study_Ops_Home page - see
+    // the targetConfig comment in the .js-meta.xml.
     @api horizonDays = 60;
     /** Site-relative path of the Studies page when rendered inside the EM Study Portal (Phase 5). */
     @api studiesPath = '/studies';

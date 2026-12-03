@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Launches EM Generate Appointment Invitation pre-filled with this Service Resource so a staff member/recruiter booking link can be generated without picking a resource.</description>
+    <flowDefinition>EM_Generate_Appointment_Invitation</flowDefinition>
+    <label>Generate Booking Link</label>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>Flow</type>
+</QuickAction>

@@ -12,6 +12,13 @@ deploy-options.json
 manifest/_tmp/
 *.err
 
+# Scratch retrieve/diff/validate output and point-in-time backups (not source of truth)
+tmp-*/
+tmp-*.txt
+tmp-*.json
+backup-prod-*/
+diag-check/
+
 # LWC VSCode autocomplete
 **/lwc/jsconfig.json
 

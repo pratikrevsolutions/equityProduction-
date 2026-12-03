@@ -25,6 +25,7 @@
                 </button>
             </template>
         </div>
+        <div class="emsp-tab-banner">{tabBannerText}</div>
 
         <template lwc:if={errorText}><div class="slds-text-color_error slds-m-vertical_small">{errorText}</div></template>
         <template lwc:if={saveError}><div class="slds-text-color_error slds-m-vertical_small">{saveError}</div></template>
@@ -39,32 +40,68 @@
                                     <span class="emsp-scard-protocol">{r.protocol}</span>
                                     <template lwc:if={r.condition}><span class="emsp-scard-badge emsp-badge-light">{r.condition}</span></template>
                                     <template lwc:if={r.phaseLabel}><span class="emsp-scard-badge emsp-badge-dark">{r.phaseLabel}</span></template>
+                                    <span class={r.statusClass}>{r.studyStatus}</span>
                                 </a>
                                 <div class="emsp-scard-sponsor">{r.sponsor}</div>
+
+                                <div class="emsp-scard-togglerow">
+                                    <lightning-input type="toggle" variant="label-hidden" label="Extension study" checked={r.values.Extension_Study__c}
+                                        message-toggle-active="" message-toggle-inactive=""
+                                        data-id={r.id} onchange={handleExtensionToggle} class="emsp-ext-toggle"></lightning-input>
+                                    <span class="emsp-ext-label">Extension study</span>
+                                    <template lwc:if={r.values.Extension_Study__c}>
+                                        <span class="emsp-parent-label">Parent study:</span>
+                                        <template lwc:if={r.parentStudyName}>
+                                            <span class="emsp-parent-name">{r.parentStudyName}</span>
+                                        </template>
+                                        <template lwc:else>
+                                            <lightning-record-picker variant="label-hidden" label="Parent study" object-api-name="CareProgram"
+                                                placeholder="Select parent study" data-id={r.id} onchange={handleParentStudyPick}
+                                                class="emsp-parent-picker"></lightning-record-picker>
+                                        </template>
+                                    </template>
+                                    <span class="emsp-pri-label">Priority</span>
+                                    <span class="emsp-pri-group">
+                                        <button type="button" class={r.priorityRoutineCls} data-id={r.id} data-value="Routine" onclick={handlePriorityClick}>Routine</button>
+                                        <button type="button" class={r.priorityUrgentCls} data-id={r.id} data-value="Urgent" onclick={handlePriorityClick}>Urgent</button>
+                                    </span>
+                                </div>
+
                                 <div class="emsp-scard-metaline">
                                     <span>Site <strong>{r.location}</strong></span>
                                     <template lwc:if={r.awardedLabel}>
                                         <span>Site acceptance <strong>{r.awardedLabel}</strong><template lwc:if={r.awardedDaysAgo}> · {r.awardedDaysAgo} days ago</template></span>
                                     </template>
+                                    <span>SIV <strong>{r.sivSummary.date}</strong><template lwc:if={r.sivSummary.verb}> · {r.sivSummary.verb}</template></span>
+                                    <span class="emsp-fpi-line">
+                                        {r.fpiNode.label}
+                                        <template lwc:if={r.editingFpi}>
+                                            <lightning-input type="date" variant="label-hidden" label="FPI date" value={r.values.FPI_Date__c}
+                                                data-id={r.id} onchange={handleFpiChange} class="emsp-fpi-input"></lightning-input>
+                                        </template>
+                                        <template lwc:else>
+                                            <strong>{r.fpiNode.text}</strong>
+                                            <button type="button" class="emsp-edit-pencil" data-id={r.id} onclick={handleFpiEditStart} title="Edit FPI date">✎</button>
+                                        </template>
+                                    </span>
                                 </div>
                             </div>
 
                             <div class="emsp-scard-gl">
                                 <div class="emsp-stat-label">Internal Greenlight <span class="emsp-lock-inline">🔒 Site Lead only</span></div>
-                                <div class="emsp-gl-main"><span class={r.greenlight.glDotClass}></span>{r.greenlight.glLabel}</div>
-                                <template lwc:if={r.greenlight.hasTimeline}>
-                                    <div class="emsp-stat-sub">Est. internal greenlight · {r.greenlight.estDateOnly}</div>
-                                </template>
+                                <div class={r.greenlightMainCls}><span class={r.greenlightDotCls}></span>{r.greenlightLabelText}</div>
                             </div>
+                        </div>
 
-                            <div class="emsp-scard-milestones">
-                                <div class="emsp-stat-label">Milestones</div>
-                                <template lwc:if={r.greenlight.hasTimeline}>
-                                    <div class="emsp-ml-item"><span class={r.greenlight.recruitClass}></span>{r.greenlight.recruitText}</div>
-                                    <div class="emsp-ml-item"><span class={r.greenlight.marketingClass}></span>{r.greenlight.marketingText}</div>
-                                    <div class="emsp-ml-item"><span class={r.greenlight.estSubClass}></span>{r.greenlight.estSub}</div>
-                                </template>
-                            </div>
+                        <div class="emsp-timeline">
+                            <span class="emsp-timeline-label">TIMELINE</span>
+                            <template for:each={r.timeline} for:item="node" for:index="idx">
+                                <span key={node.key} class="emsp-tl-wrap">
+                                    <template lwc:if={idx}><span class="emsp-tl-arrow">→</span></template>
+                                    <span class={node.cls}><span class="emsp-tl-dot"></span>{node.label} {node.text}</span>
+                                </span>
+                            </template>
+                            <span class={r.updatedCls}>{r.updatedText}</span>
                         </div>
 
                         <div class="emsp-wk-grid">
@@ -79,9 +116,9 @@
                                         <template for:each={w.items} for:item="it">
                                             <label key={it.key} class={it.rowClass}>
                                                 <input type="checkbox" checked={it.checked} disabled={it.disabled}
-                                                    data-id={r.id} data-field={w.field} data-value={it.value} data-boolean={w.boolean}
+                                                    data-id={r.id} data-field={w.field} data-value={it.value}
                                                     onchange={handleMilestoneCheck} />
-                                                <span class="emsp-wk-itemtext">{it.value}
+                                                <span class="emsp-wk-itemtext">{it.displayValue}
                                                     <template lwc:if={it.dateLine}><span class="emsp-wk-date">{it.dateLine}</span></template>
                                                 </span>
                                             </label>
@@ -89,18 +126,100 @@
                                     </div>
                                 </div>
                             </template>
+
+                            <div class="emsp-wk-col emsp-fin-col">
+                                <div class="emsp-wk-head">
+                                    <span class="emsp-wk-label">{r.finance.label}</span>
+                                </div>
+                                <div class={r.finance.statusClass}>{r.finance.statusText}</div>
+                                <div class="emsp-wk-items">
+                                    <span class="emsp-fin-pickany">CURRENT CTA STAGE · PICK ANY</span>
+                                    <template for:each={r.finance.items} for:item="it">
+                                        <label key={it.key} class={it.rowClass}>
+                                            <input type="radio" name={r.finance.radioName} checked={it.checked}
+                                                data-id={r.id} data-field={r.finance.field} data-value={it.value}
+                                                onchange={handleFinanceCheck} />
+                                            <span class="emsp-wk-itemtext">{it.displayValue}
+                                                <template lwc:if={it.dateLine}><span class="emsp-wk-date">{it.dateLine}</span></template>
+                                            </span>
+                                        </label>
+                                    </template>
+                                </div>
+                                <div class="emsp-fin-lock">🔒 Signed date and budget are on the study record, restricted access</div>
+                            </div>
+
+                            <div class="emsp-wk-col">
+                                <div class="emsp-wk-head">
+                                    <span class="emsp-wk-label">Activation &amp; Greenlight</span>
+                                    <span class="emsp-wk-count">{r.activationGreenlight.count}/2</span>
+                                </div>
+                                <div class="emsp-ag-item">
+                                    <div class="emsp-ag-rolelabel">Site activation letter</div>
+                                    <div class={r.activationGreenlight.letterClass}>{r.activationGreenlight.letterText}</div>
+                                </div>
+                                <div class="emsp-ag-item">
+                                    <div class="emsp-ag-rolelabel">Internal greenlight 🔒</div>
+                                    <div class={r.activationGreenlight.greenlightClass}>{r.activationGreenlight.greenlightText}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="emsp-sr-block">
+                            <div class="emsp-sr-head">
+                                <span class="emsp-sr-title">🏠 SITE READINESS</span>
+                                <span class="emsp-sr-right">{r.siteReadinessSummary.ready} of {r.siteReadinessSummary.total} ready
+                                    <span class={r.siteReadinessSummary.badge.cls}>{r.siteReadinessSummary.badge.text}</span>
+                                </span>
+                            </div>
+                            <div class="emsp-sr-bar-track"><div class="emsp-sr-bar-fill" style={r.siteReadinessSummary.barStyle}></div></div>
+                            <div class="emsp-sr-items">
+                                <template for:each={r.siteReadiness} for:item="it">
+                                    <div key={it.key} class="emsp-sr-chipgroup">
+                                        <label class="emsp-sr-item">
+                                            <input type="checkbox" checked={it.ready}
+                                                data-id={r.id} data-field={it.field} data-picklist3={it.picklist3}
+                                                onchange={handleSiteReadinessCheck} />
+                                            <span class="emsp-sr-itemtext">{it.label}</span>
+                                        </label>
+                                        <template lwc:if={it.hasCount}>
+                                            <span class={it.countClass}>{it.countLabel} {it.countValue}</span>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
                         </div>
 
                         <div class="emsp-team">
-                            <div class="emsp-pg-title">Study Team</div>
-                            <div class="emsp-team-grid">
-                                <template for:each={r.teamGrid} for:item="m">
-                                    <div key={m.key} class="emsp-team-cell">
-                                        <div class="emsp-team-avatar">{m.initials}</div>
-                                        <div class="emsp-team-info">
-                                            <div class="emsp-team-rolelabel">{m.label}</div>
-                                            <div class={m.cls}>{m.name}</div>
-                                        </div>
+                            <div class="emsp-team-head">
+                                <span class="emsp-pg-title">Study Team</span>
+                                <lightning-button-icon icon-name="utility:edit" variant="border-filled" size="x-small"
+                                    alternative-text="Edit Study Team" title="Edit Study Team"
+                                    data-id={r.id} onclick={handleEditTeam}></lightning-button-icon>
+                            </div>
+                            <div class="emsp-team-groups">
+                                <template for:each={r.teamGrid} for:item="g">
+                                    <div key={g.key} class="emsp-team-group">
+                                        <div class="emsp-team-grouplabel">{g.label}</div>
+                                        <template for:each={g.roles} for:item="role">
+                                            <div key={role.key} class="emsp-team-role">
+                                                <div class="emsp-team-rolelabel">{role.label}</div>
+                                                <div class="emsp-team-chips">
+                                                    <template for:each={role.members} for:item="m">
+                                                        <span key={m.key} class="emsp-team-chip">
+                                                            <span class="emsp-team-chip-avatar">{m.initials}</span>
+                                                            <span class="emsp-team-chip-name">{m.name}</span>
+                                                        </span>
+                                                    </template>
+                                                    <template lwc:if={role.multi}>
+                                                        <button type="button" class="emsp-team-addchip" data-id={role.studyId} onclick={handleEditTeam}>+ Add</button>
+                                                    </template>
+                                                    <template lwc:if={role.showNotAssigned}>
+                                                        <span class="emsp-team-name emsp-team-missing">Not assigned</span>
+                                                        <button type="button" class="emsp-team-addchip" data-id={role.studyId} onclick={handleEditTeam}>+ Add</button>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                        </template>
                                     </div>
                                 </template>
                             </div>
@@ -112,10 +231,10 @@
 
         <template lwc:if={hasRows}>
             <div class="emsp-legend2">
-                <span class="emsp-legend2-item"><span class="emsp-lg-box emsp-lg-done">✓</span>Complete</span>
-                <span class="emsp-legend2-item"><span class="emsp-lg-box emsp-lg-active">✓</span>In progress</span>
-                <span class="emsp-legend2-item"><span class="emsp-lg-box emsp-lg-todo">✓</span>Blocked / No</span>
-                <span class="emsp-legend2-item"><span class="emsp-lg-box emsp-lg-earlier"></span>Earlier step</span>
+                <span class="emsp-legend2-item"><span class="emsp-lg-box emsp-lg-done">✓</span>Done</span>
+                <span class="emsp-legend2-item"><span class="emsp-lg-box emsp-lg-upcoming"></span>Coming up</span>
+                <span class="emsp-legend2-item"><span class="emsp-lg-box emsp-lg-overdue"></span>Date passed, not done</span>
+                <span class="emsp-legend2-item"><span class="emsp-lg-box emsp-lg-nodate"></span>No date yet</span>
             </div>
         </template>
 

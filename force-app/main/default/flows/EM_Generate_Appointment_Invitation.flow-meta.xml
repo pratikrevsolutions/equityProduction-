@@ -82,6 +82,9 @@
         <assignmentItems>
             <assignToReference>AppointmentInvitation.AppointmentType</assignToReference>
             <operator>Assign</operator>
+            <value>
+                <stringValue>Phone</stringValue>
+            </value>
         </assignmentItems>
         <assignmentItems>
             <assignToReference>AppointmentInvitation.EngagementChannelTypeId</assignToReference>
@@ -229,17 +232,26 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
+            <connector>
+                <targetReference>SetStageToTopic</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+        <rules>
+            <description>Lets a caller explicitly bypass primary-resource selection without supplying recordId, so the resulting AppointmentInvitation has no invitee/primary resource (any staff in the territory can take it). Used for location-level booking links.</description>
+            <name>YesSkipResourceSelectionNoInvitee</name>
+            <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>ActionableListMembersIds</leftValueReference>
-                <operator>IsNull</operator>
+                <leftValueReference>SkipResourceSelection</leftValueReference>
+                <operator>EqualTo</operator>
                 <rightValue>
-                    <booleanValue>false</booleanValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
                 <targetReference>SetStageToTopic</targetReference>
             </connector>
-            <label>Yes</label>
+            <label>Yes - No Invitee (Location Link)</label>
         </rules>
     </decisions>
     <description>Creates an appointment invitation for internal or credentialed external users that can be shared with anyone.</description>
@@ -926,7 +938,7 @@
             <targetReference>InitializeAppointmentInvitation</targetReference>
         </connector>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <variables>
         <description>Stores the ID of the actionable list definition that’s specified as an input parameter when the flow is called.</description>
         <name>ActionableListDefinitionId</name>
@@ -1010,6 +1022,9 @@
         <isCollection>false</isCollection>
         <isInput>true</isInput>
         <isOutput>false</isOutput>
+        <value>
+            <stringValue>https://drive-drive-2409.my.site.com/book/book</stringValue>
+        </value>
     </variables>
     <variables>
         <description>Stores the location distance for ComponentSelectAppointmentLocation. Default value is 5. Change this value to specify a smaller or larger default location distance to flow users.</description>
@@ -1070,6 +1085,17 @@
         <isCollection>false</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Optional input. When true and no recordId is supplied, bypasses the primary-resource selection screen entirely and leaves the invitation without a primary resource/invitee, so any staff member assigned to the chosen territory can take the appointment. Defaults to false (existing behavior unchanged).</description>
+        <name>SkipResourceSelection</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
     </variables>
     <variables>
         <description>Stores a JSON string that contains validation errors encountered in ComponentSelectAppointmentLocation, ComponentSelectAppointmentTopic, and ComponentSelectAppointmentTimeSlot.</description>

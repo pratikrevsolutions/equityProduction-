@@ -1,0 +1,47 @@
+<template>
+    <lightning-card title="Booking Links" icon-name="standard:appointment">
+        <template if:true={isLoading}>
+            <div class="slds-p-around_medium">
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </div>
+        </template>
+        <template if:true={hasError}>
+            <div class="slds-p-around_medium slds-text-color_error">
+                Couldn't load booking links.
+            </div>
+        </template>
+        <template if:false={isLoading}>
+            <div class="slds-p-horizontal_medium slds-p-bottom_small">
+                <h3 class="slds-text-heading_small slds-p-top_small">Recruiters</h3>
+                <template if:true={hasRecruiters}>
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th scope="col">Recruiter</th>
+                                <th scope="col">Booking Window</th>
+                                <th scope="col">Expiry</th>
+                                <th scope="col"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={recruiters} for:item="link">
+                                <tr key={link.invitationId}>
+                                    <td>{link.recruiterName}</td>
+                                    <td>{link.bookingWindowDisplay}</td>
+                                    <td>{link.expiryDisplay}</td>
+                                    <td>
+                                        <lightning-button-icon icon-name="utility:copy_to_clipboard" alternative-text="Copy" title="Copy link" data-url={link.invitationUrl} onclick={handleCopy}></lightning-button-icon>
+                                        <lightning-button-icon icon-name="utility:new_window" alternative-text="Book" title="Book appointment" data-key={link.invitationKey} onclick={handleBook}></lightning-button-icon>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </template>
+                <template if:false={hasRecruiters}>
+                    <p class="slds-text-body_small slds-text-color_weak">No active recruiter links.</p>
+                </template>
+            </div>
+        </template>
+    </lightning-card>
+</template>
